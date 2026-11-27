@@ -210,7 +210,7 @@ function syncFontChoice(){
   const item=selectedItem(),choice=item?.fontChoice||'legacy';
   $('font-choice').value=choice==='legacy'?(currentFontName==='ZENオールド明朝'?'mincho':currentFontName==='ZEN角ゴシック Antique'?'gothic':'custom'):choice;
   $('italic-font-choice').value=item?.italicFont||'same';
-  const basePt=item?.layout==='afterword'?18:22;
+  const basePt=item?.layout==='afterword'?20:22;
   const standardPt=basePt*($('font-choice').value==='gothic'?21/22:1);
   $('standard-size-info').textContent='本文の標準：約'+(standardPt*101.6/72).toFixed(1)+'Q（'+(item?.layout==='afterword'?'あとがき・':'')+($('font-choice').value==='gothic'?'ゴシック':$('font-choice').value==='mincho'?'明朝':'読み込んだフォント')+'）';
 
