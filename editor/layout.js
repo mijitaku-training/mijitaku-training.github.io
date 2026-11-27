@@ -284,8 +284,8 @@ function paginateAfterwordLegacy({title='あとがき',author='',body='',indent=
   if(graphemes(body).length>50000)throw new Error('本文は50,000字までにしてください。');
   if(prefaceLength(title)>18)throw new Error('あとがきの見出しは18字までにしてください。');
   if(prefaceLength(author)>18)throw new Error('作者名は18字までにしてください。');
-  const rows=48,bodySize=18,pitch=17;
-  const linePitch=34,columns=9;
+  const rows=44,bodySize=20,pitch=18.5;
+  const linePitch=38,columns=8;
   const lines=breakLines(body,indent,combineDigits,rows,{font,size:bodySize,pitch,autoPunctuationSpace}),pages=[];
   const heading=textUnits(title,{combineDigits}),name=textUnits(author,{combineDigits});
   for(let cursor=0;cursor<lines.length;){
