@@ -3,8 +3,8 @@ import {createInlineEditor} from './inline-editor.js?v=57';
 import {DEFAULT_PAGE_SETTINGS,normalizePageSettings,pageGeometry,applyPageSettings} from './page-settings.js?v=57';
 import {saveDraft,readDraft,readRecovery,readBackupAction,saveBackupAction,commitRestoration,backupFilename,makeProject,validateProject,bytesToBase64,base64ToBytes} from './storage.js?v=56';
 import {createWebZip} from './web-export.js?v=57';
-import {glyphPosition,italicMatrix,paginate,pageSvg,missingCharacters,createPdf,graphemes,prefaceLength,plainText,textUnits,rubyMatches} from './layout.js?v=57';
-import {buildBook,moveItem,imageSvg,readImageFile} from './book.js?v=57';
+import {glyphPosition,italicMatrix,paginate,pageSvg,missingCharacters,createPdf,graphemes,prefaceLength,plainText,textUnits,rubyMatches} from './layout.js?v=63';
+import {buildBook,moveItem,imageSvg,readImageFile} from './book.js?v=63';
 import {readPdfFile,restorePdfSizes} from './pdf-import.js?v=21';
 const $=id=>document.getElementById(id);
 let font,fontBytes,proof,currentPage=0,busy=false,objectUrl,revision=0,pdfFile,sharing=false,pdfOutput=null;
@@ -749,3 +749,4 @@ function renderLayoutCheck(doc){
 
 
 $('pdf-fit').addEventListener('change',()=>{const item=selectedItem();if(busy||item?.kind!=='pdf')return;item.pdfFit=$('pdf-fit').value;invalidate();message('PDFの収め方を変更しました。「並び順で確認」で確認してください。');});
+

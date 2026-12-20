@@ -367,6 +367,11 @@ export function paginateReaderTemplate({title='',author='',body='',preface='',in
     const cells=[],right=first?330:(odd?SPEC.oddRight:SPEC.evenRight);
     pageLines.forEach((line,col)=>line.forEach((u,row)=>add(cells,u,right-packed[col].offset-SPEC.bodySize/2,SPEC.top+u.rowOffset*SPEC.pitch,SPEC.bodySize,'body')));
     const page={cells,lines:pageLines,index,side:odd?'odd':'even',layout:'reader'};
+    // Fit continuation pages to the full text frame even when only one glyph remains.
+    if(!first)page.layoutBounds={
+      x:right-(columns-1)*linePitch-SPEC.bodySize/2,y:SPEC.top,
+      width:(columns-1)*linePitch+SPEC.bodySize,height:(SPEC.rows-1)*SPEC.pitch+SPEC.bodySize
+    };
     if(first){
       headingPositions(textUnits(title,{combineDigits})).forEach(({unit:u,offset:n})=>add(cells,u,422,184+n*26,26,'title'));
       const name=textUnits(author,{combineDigits});headingPositions(name).forEach(({unit:u,offset:n})=>add(cells,u,name.some(c=>c.ruby)?388:400,873.635-headingLength(name)*22+n*22,22,'author'));
@@ -533,6 +538,7 @@ export async function createPdf(doc,fontBytes,font,fontkit,PDFLib,onProgress=()=
 export function paginateAfterword(options){return fitTemplate(paginateAfterwordLegacy(options),options.pageSettings,options.startSide);}
 export function paginateReader(options){return fitTemplate(paginateReaderTemplate(options),options.pageSettings,options.startSide);}
 export function paginateToc(options){return fitTemplate(paginateTocLegacy(options),options.pageSettings,options.startSide);}
+
 
 
 
