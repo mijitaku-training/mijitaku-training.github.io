@@ -55,3 +55,12 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - 代替方式の成功条件: Cloudflareの実際のscheduledイベント記録と対応するGitHub workflow_dispatch実行を突き合わせ、テスト5のpublished・全2ページ一致・取消号未掲載・最新2026-12維持を確認。GitHubのschedule成功とは表現せず、人が手動実行した結果とも区別する。
 - その後cleanup→実サイト一覧確認→PUBLICATION_ENABLED=trueの順。未検証のため現時点ではすべて未実施。UIファイル選択→保存E2Eも引き続き未確認。
 - 参照: https://developers.cloudflare.com/workers/configuration/cron-triggers/ および https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event
+
+## 2026-12-24: 代替定期起動の実装・本人確認待ち
+- 利用者から、トレーニングrepository限定・期限付き・Actions read/writeの新規認証をCloudflareへ保存する承認を得た。認証発行前のGitHubメール本人確認が必要なため、トークンはまだ作成・保存していない。
+- scheduledハンドラーを追加し、呼出し先をトレーニングrepositoryのpublish-reservations.yml / mainに固定。revisionを送らず、期限判定は既存workflowで行う。専用変数SCHEDULED_PUBLICATION_ENABLED=trueの場合だけ送信する。認証Secret名はPUBLICATION_GITHUB_TOKEN。
+- Worker変更commit: 276a96d034038adb9d28cc987458345734155312。テスト追加commit: 8d7f7af9d20f894d82a9147695c1e34e5630fa42。wrangler設定commit: a318425f824f01c1b4df0aa4f23a0702870e978f。GitHubへ保存した3ファイルがローカル検証済み内容と一致した。
+- ローカルで18テスト成功（既存12＋新規6）。固定宛先・main・revisionなし、無効時の不送信、認証不足/宛先違いの停止、HTTPエラー/タイムアウト、認証値を含まないログを確認。実際の定期起動成功を意味しない。
+- CloudflareのアクティブWorkerを62af8203へ更新。既存の静的ファイル経路とログイン処理を保ち、scheduledハンドラーだけ追加。既存Secretsは変更なし。定期起動フラグは未設定=false相当、Cron未設定のため自動起動はまだ停止状態。
+- 再確認時点でもGitHub scheduleは0件、テスト5はreserved。テスト5の手動公開、cleanup、PUBLICATION_ENABLED=trueへの変更は未実施。
+- 次: メール本人確認→期限付きfine-grained PATの対象/権限確認と発行→Cloudflare Secret保存→15分間隔Cronと専用フラグの有効化→実際のscheduledログとGitHub実行IDを照合。その後、既定の実サイト検証・cleanup・予約保存有効化を行う。UIファイル選択→保存E2Eは引き続き未確認。
