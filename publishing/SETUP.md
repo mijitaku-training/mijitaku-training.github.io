@@ -72,3 +72,12 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - 取消済み2000-02/04/06は実サイト目録に存在せず、最新は2026-12を維持。テスト1/3はpublished、2/4/6はcancelled。
 - GitHub定期起動が動いたため、まず既存方式の最終確認を進める。Cloudflare代替は62af8203にコード配置済みだが無効のまま。新規トークンの発行・保存はまだ行っていない。
 - 次の自動実行でテスト5のpublishedを確認後、Test training publicationのcleanup（1/3/5のみ）→実サイトの一覧確認→PUBLICATION_ENABLED=trueとwrangler.jsoncの同期。現時点ではいずれも未実施。UIファイル選択→保存E2Eは引き続き未確認。
+
+
+## 2026-12-24 06:55 JST: 次の定期実行なし・代替起動の本人操作待ち
+
+- GitHub connectorでactions/runs?event=scheduleを再確認。計1件で、04:34:35 JSTのrun 51420272600以降の起動はない。初回から約2時間20分経過し、テスト5はprocessingのまま。手動公開やcron変更の繰返しは行っていない。
+- 既定の待機期限06:34 JSTを超えたため、承認済みのCloudflare代替起動へ進む準備をした。新規fine-grained PATのフォームはowner=mijitaku-training、対象=mijitaku-training.github.ioのみ、Actions read/write（必須Metadata read）、期限2027-01-22に設定。まだGenerate tokenは実行していない。
+- Cloudflare productionの新規変数入力欄をPUBLICATION_GITHUB_TOKEN、Secret指定で準備。値は未入力・未保存。本人がGitHubで発行し、Cloudflareの当該Secretへ直接貼り付けてデプロイする段階。トークンや確認コードをチャットやGitへ記載しない。既存Secretsは変更していない。
+- 保存後はSCHEDULED_PUBLICATION_ENABLED=trueと15分間隔Cronを設定し、実scheduledログとGitHub実行IDを照合する。テスト5のpublishedを確認後、実サイト再検証→cleanup→予約保存有効化の順。現時点ではcleanup未実施、PUBLICATION_ENABLEDはfalse相当。UIファイル選択→保存E2Eも未確認。
+- 継続確認は本人操作待ちで一時停止する。発行・保存完了後に再開し、手動workflow起動を自動成功の代わりにしない。
