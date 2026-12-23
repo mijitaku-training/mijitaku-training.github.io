@@ -64,3 +64,11 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - CloudflareのアクティブWorkerを62af8203へ更新。既存の静的ファイル経路とログイン処理を保ち、scheduledハンドラーだけ追加。既存Secretsは変更なし。定期起動フラグは未設定=false相当、Cron未設定のため自動起動はまだ停止状態。
 - 再確認時点でもGitHub scheduleは0件、テスト5はreserved。テスト5の手動公開、cleanup、PUBLICATION_ENABLED=trueへの変更は未実施。
 - 次: メール本人確認→期限付きfine-grained PATの対象/権限確認と発行→Cloudflare Secret保存→15分間隔Cronと専用フラグの有効化→実際のscheduledログとGitHub実行IDを照合。その後、既定の実サイト検証・cleanup・予約保存有効化を行う。UIファイル選択→保存E2Eは引き続き未確認。
+
+## 2026-12-24 04:48 JST: GitHub定期起動を実証、最終確認待ち
+- event=scheduleの初回実行 https://github.com/mijitaku-training/mijitaku-training.github.io/actions/runs/51420272600 が04:34:35 JSTに開始、04:34:54にsuccess。job 158886790323で18テスト成功、IMMEDIATE_REVISIONは空。人による手動実行ではない。
+- テスト5は04:34:47 JSTにprocessingへ更新（catalogue更新commit da57077）。初回verifyは実サイト反映待ちとなりPagesビルドを要求した。publishedの記録は次の自動実行待ち。
+- 04:47 JSTの実サイトGETで2000-05・全2ページ・正しいfolderを確認。両ページは各485848 bytes、保存元の画像とバイト一致（SHA-256 727d29063bebb6af8a6f2de3bd64bf9dfb359cfebc80df035581dd260ced940d）。ビューアでも両ページ1600×2263の読み込みとページ送りを確認。
+- 取消済み2000-02/04/06は実サイト目録に存在せず、最新は2026-12を維持。テスト1/3はpublished、2/4/6はcancelled。
+- GitHub定期起動が動いたため、まず既存方式の最終確認を進める。Cloudflare代替は62af8203にコード配置済みだが無効のまま。新規トークンの発行・保存はまだ行っていない。
+- 次の自動実行でテスト5のpublishedを確認後、Test training publicationのcleanup（1/3/5のみ）→実サイトの一覧確認→PUBLICATION_ENABLED=trueとwrangler.jsoncの同期。現時点ではいずれも未実施。UIファイル選択→保存E2Eは引き続き未確認。
