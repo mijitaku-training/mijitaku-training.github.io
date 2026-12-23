@@ -11,6 +11,14 @@ window.MIJITAKU_SITE_DATA = {
   },
   "issues": [
     {
+      "id": "2000-03",
+      "label": "2000年3月号",
+      "short": "3月号",
+      "folder": "2000-03-00000000000000000000000000000003",
+      "pages": 2,
+      "latest": false
+    },
+    {
       "id": "2000-01",
       "label": "2000年1月号",
       "short": "1月号",
