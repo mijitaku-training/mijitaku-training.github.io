@@ -45,3 +45,13 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - 手動実行後も2000-05はreservedを維持。自動検証用なので手動公開しない。2000-01・2000-03はpublished、2000-02・2000-04・2000-06はcancelled。
 - 次はevent=scheduleの履歴とテスト5のpublished、実サイト全ページ、取消号の未掲載と最新2026-12維持を確認し、その後cleanupする。検証待ちのためPUBLICATION_ENABLEDはfalseのまま。
 - verify-publication.mjsは実サイト反映前ならPagesビルドを要求し、次の実行で再確認する。workflow成功だけでは公開完了としない。
+
+## 2026-12-24 00:55 JST: 定期起動未確認・代替案は承認待ち
+- GitHub API actions/runs?event=schedule は0件、テスト5はreserved。cron更新から約2時間52分、予約時刻から約4時間21分経過。原因は未確定。これ以上、待機とcron時刻変更だけを繰り返さない。
+- Cloudflare実設定を読取り確認。現在の変数はGITHUB_CLIENT_ID / REPOSITORY、SecretsはGITHUB_CLIENT_SECRET / SESSION_SECRETのみ。Cronトリガーとバインディングは未設定。秘密値は閲覧・出力していない。バックグラウンド用GitHub認証は現在のWorkerに未登録。
+- 提案（未実装・未デプロイ）: 既存Workerへscheduledハンドラーを追加し、15分間隔でGitHubの既存publish-reservations.ymlをref=main、revision指定なしで呼び出す。宛先はトレーニングrepositoryに固定する。期限判定・直列化・取消除外・実サイト画像照合は既存workflowを再利用する。
+- 承認が必要な変更: トレーニングrepositoryだけを対象にした期限付きfine-grained PATを新規発行し、Actions: read/write（Metadataの必須readを含む）を付与、Cloudflareに新しいSecretとして保存する。公開処理を起動できる権限の追加となる。既存ログイン用Secrets・認証権限は変更しない。PATをチャットやGitに記載しない。発行可否・組織承認の必要性は設定時に確認する。
+- 承認後の実装: scheduled処理は既定で無効の専用変数で制御、認証未設定なら失敗終了、リクエストにタイムアウトを設定し、ログには実行時刻・HTTPステータス・実行IDだけを記録する。送信先・ref・revisionなし・無効時不送信・非2xx/タイムアウトをテストする。Cronと認証の設定・稼働は承認後に行う。
+- 代替方式の成功条件: Cloudflareの実際のscheduledイベント記録と対応するGitHub workflow_dispatch実行を突き合わせ、テスト5のpublished・全2ページ一致・取消号未掲載・最新2026-12維持を確認。GitHubのschedule成功とは表現せず、人が手動実行した結果とも区別する。
+- その後cleanup→実サイト一覧確認→PUBLICATION_ENABLED=trueの順。未検証のため現時点ではすべて未実施。UIファイル選択→保存E2Eも引き続き未確認。
+- 参照: https://developers.cloudflare.com/workers/configuration/cron-triggers/ および https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event
