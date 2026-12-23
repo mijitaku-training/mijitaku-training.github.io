@@ -1,0 +1,15 @@
+{
+  "name": "mijitaku-editor-api",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./web",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "REPOSITORY": "mijitaku-training/mijitaku-training.github.io",
+    "GITHUB_CLIENT_ID": "Iv23liGbnKnGtk2XZNVE",
+    "PUBLICATION_ENABLED": "false"
+  }
+}
