@@ -22,7 +22,7 @@
 - p-01.webpからの連番、画像読込み、1枚10MB・合計150MB・最大300ページを確認する。
 - 画像を1枚ずつ保存し、画像と予約manifestを一つのGitコミットで確定する。
 - 予約日時は日本時間で入力。API内部はUTC。
-- GitHub Actionsは毎時7・22・37・52分に期限到来を確認する。起動遅延があるため時刻の保証はない。
+- GitHub Actionsは毎時11・26・41・56分に期限到来を確認する。起動遅延があるため時刻の保証はない。
 - 今すぐ公開は指定revisionのみ処理し、取消済み・公開済みは再公開しない。
 - 公開処理は同一concurrency groupで直列化する。通常pushを使い競合時は上書きしない。
 - サイトの目録と各画像が反映されるまで公開済みにしない。
@@ -36,5 +36,12 @@ cleanupは公開検証が済んだテスト号を一覧から外す。既存の�
 ## 配置と残る確認
 wrangler.jsoncのassetsを含めて配置するか、node publishing/scripts/build-worker.mjsで単一Workerを生成してCloudflareのコード編集から配置する。
 OAuth callbackは/auth/callback。既存のSecretsは維持する。
-自動起動の確認後、PUBLICATION_ENABLEDをtrueとして予約保存を有効化する。
+自動起動と実サイトの全ページ照合、テスト号cleanupと一覧からの消去を確認した後、PUBLICATION_ENABLEDをtrueとして予約保存を有効化する。
 日時変更APIの画面、既刊差し替え・比較画面、公式サイト編集室への移設は残る作業。
+
+## 2026-12-23 22:05 JSTの追記
+- 22:03 JST、定期起動時刻のみを11・26・41・56分へ変更（commit 279fbd2d3518b8662aae4f48fd3aa0f24daf0a94）。変更前のschedule実行は0件。設定更新による復旧はまだ未確認。
+- テスト3だけを指定した手動実行 https://github.com/mijitaku-training/mijitaku-training.github.io/actions/runs/51339204254 が成功。12テスト成功（失敗0）、目録と全2ページの画像照合を通過し、2000-03は22:04:51 JSTにpublishedとなった。
+- 手動実行後も2000-05はreservedを維持。自動検証用なので手動公開しない。2000-01・2000-03はpublished、2000-02・2000-04・2000-06はcancelled。
+- 次はevent=scheduleの履歴とテスト5のpublished、実サイト全ページ、取消号の未掲載と最新2026-12維持を確認し、その後cleanupする。検証待ちのためPUBLICATION_ENABLEDはfalseのまま。
+- verify-publication.mjsは実サイト反映前ならPagesビルドを要求し、次の実行で再確認する。workflow成功だけでは公開完了としない。
