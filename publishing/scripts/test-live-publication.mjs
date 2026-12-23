@@ -6,23 +6,29 @@ import {uploadImage,saveReservation,listReservations,changeReservation} from '..
 const repository='mijitaku-training/mijitaku-training.github.io';
 if(process.env.REPOSITORY!==repository)throw Error('Training repository only');
 const env={REPOSITORY:repository},token=process.env.GH_TOKEN;
-const revision='00000000000000000000000000000001',cancelRevision='00000000000000000000000000000002',issueId='2000-01';
+const initial=await listReservations(env,token);
+const testNumber=initial.some(j=>j.revision==='00000000000000000000000000000001')?3:1;
+const revision=String(testNumber).padStart(32,'0'),cancelRevision=String(testNumber+1).padStart(32,'0'),issueId=`2000-0${testNumber}`;
 const context={window:{}};vm.runInNewContext(await fs.readFile('site-data.js','utf8'),context,{timeout:1000});
 const data=context.window.MIJITAKU_SITE_DATA;
 if(process.env.TEST_ACTION==='cleanup') {
- const issue=data.issues.find(i=>i.id===issueId);
- if(!issue) {console.log('No test issue in catalogue');process.exit(0);}
- assert.equal(issue.folder,`${issueId}-${revision}`);
- const job=JSON.parse(await fs.readFile(`publishing/jobs/${revision}.json`,'utf8'));
- assert.equal(job.status,'published','Wait for live publication verification before cleanup');
- data.issues=data.issues.filter(i=>i.id!==issueId);
+ let removed=0;
+ for(const n of [1,3]) {
+  const id=`2000-0${n}`,rev=String(n).padStart(32,'0');
+  const issue=data.issues.find(i=>i.id===id);
+  if(!issue)continue;
+  assert.equal(issue.folder,`${id}-${rev}`);
+  const job=JSON.parse(await fs.readFile(`publishing/jobs/${rev}.json`,'utf8'));
+  assert.equal(job.status,'published','Wait for live publication verification before cleanup');
+  data.issues=data.issues.filter(i=>i.id!==id);removed++;
+ }
+ if(!removed){console.log('No test issue in catalogue');process.exit(0);}
  await fs.writeFile('site-data.js','window.MIJITAKU_SITE_DATA = '+JSON.stringify(data,null,2)+';\n');
  const git=(...args)=>execFileSync('git',args,{stdio:'inherit'});
  git('add','site-data.js');git('commit','-m','Remove verified training test issue from catalogue');git('push','origin','HEAD:main');
  console.log('Test issue removed from catalogue; publication evidence retained');
 } else {
  assert.equal(data.issues.some(i=>i.id===issueId),false,'Test issue already exists');
- const initial=await listReservations(env,token);
  assert.equal(initial.some(j=>[revision,cancelRevision].includes(j.revision)),false,'Test already reserved; inspect existing result');
  const source=data.issues.find(i=>i.latest)||data.issues[0];
  const bytes=await fs.readFile(`viewer/issues/${source.folder}/p-01.webp`);
@@ -31,7 +37,7 @@ if(process.env.TEST_ACTION==='cleanup') {
  const saved=await saveReservation(env,token,input,'training-workflow-test');
  assert.equal(saved.job.status,'reserved');assert.equal(saved.alreadySaved,false);
  const duplicate=await saveReservation(env,token,input,'training-workflow-test');assert.equal(duplicate.alreadySaved,true);
- await saveReservation(env,token,{...input,revision:cancelRevision,issueId:'2000-02'},'training-workflow-test');
+ await saveReservation(env,token,{...input,revision:cancelRevision,issueId:`2000-0${testNumber+1}`},'training-workflow-test');
  await changeReservation(env,token,cancelRevision,'cancel');
  const jobs=await listReservations(env,token);
  assert.equal(jobs.filter(j=>j.revision===revision).length,1);
