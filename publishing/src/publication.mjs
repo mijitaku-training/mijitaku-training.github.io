@@ -7,7 +7,7 @@ export function validateJob(j) {
   return j;
 }
 export function dueJobs(jobs, now, immediate = '') {
-  return jobs.map(validateJob).filter(j => j.status === 'reserved' && (j.revision === immediate || Date.parse(j.publishAt) <= now)).sort((a,b)=>a.publishAt.localeCompare(b.publishAt)||a.revision.localeCompare(b.revision));
+  return jobs.map(validateJob).filter(j => j.status === 'reserved' && (immediate ? j.revision === immediate : Date.parse(j.publishAt) <= now)).sort((a,b)=>a.publishAt.localeCompare(b.publishAt)||a.revision.localeCompare(b.revision));
 }
 export function publicationPlan(data, job) {
   validateJob(job);
