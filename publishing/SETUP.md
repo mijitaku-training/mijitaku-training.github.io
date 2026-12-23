@@ -1,34 +1,40 @@
-# 身仕度 編集室（トレーニング用・未稼働）
+# 身仕度 編集室（トレーニング用）
 
-## 確認できている状態
-- GitHubログインの接続確認は利用者の画面で成功。
-- このディレクトリの予約公開機能は開発中。PUBLICATION_ENABLED は false。
-- 公式サイト、公開済み号、Cloudflareの秘密情報は変更しない。
+## 接続先
+- 編集室: https://mijitaku-editor-api.achievement1229.workers.dev/
+- Repository: mijitaku-training/mijitaku-training.github.io
+- 公開先: https://mijitaku-training.github.io/
+- 公式サイトは変更していない。
+- Secrets GITHUB_CLIENT_SECRET / SESSION_SECRET はCloudflareに保持し、Gitやチャットへ転記しない。
 
-## 実装
-- WebPの連番・画像読込・容量チェックと既存ビューアを使ったプレビュー。
-- 認証と書込み権限の再確認。画像を1枚ずつGitHubへ保存し、署名付きの保存情報を最後にまとめて予約登録。
-- 予約登録は画像・manifestを一つのGitコミットで確定。再送時は同じrevisionを使う。
-- 一覧・取消・日時変更API・手動公開。日時は日本時間で入力。
-- GitHub Actionsは15分ごとに期限到来を確認。実際の起動は遅れる可能性がある。
-- 公開処理を直列化し、最新版への通常pushのみ使用。競合時は上書きせず失敗。
-- 画像は版ごとに別フォルダへ保存。既刊の意図しない重複登録、差し替え元の変更を検出。
-- サイトの目録と各画像の内容を確認するまで「公開済み」にしない。
+## 2026-12-23の確認結果
+- GitHubログイン後、Workerの実際の予約一覧APIで書込み権限確認と一覧取得に成功。
+- 実際のGitHubでWebP保存、予約保存、同じrevisionの再送、取消を確認。
+- 手動起動した公開処理でPagesビルド要求に成功。公開カタログと全ページの内容照合を通過した予約はpublishedになる。
+- 2000-01のテスト号は公開サイトのビューアで2ページとも1600×2263画像を読み込み、ページ送りを確認。
+- プレビューの表示処理は現在の公式ビューアと同じ。編集室用の画像URL・設定入力・解析送信抑止だけを変更している。
+- 「今すぐ公開」が他の期限到来済み予約を巻き込まないよう修正。関連する12テストが成功。
+- Workerの表示修正をデプロイ済み（c998e96f）。PUBLICATION_ENABLEDはまだfalse相当（未設定）。
+- 時刻によるGitHub schedule起動は確認待ち。2000-05の予約を自動起動検証用に保存してある。
+- クラウドブラウザの/app.jsアクセス制限により、編集画面からのファイル選択→保存は未検証。スマートフォンではログイン済み表示まで利用者が確認済み。
 
-## 配置
-Worker: mijitaku-editor-api.achievement1229.workers.dev
-Repository: mijitaku-training/mijitaku-training.github.io
-既存Secrets GITHUB_CLIENT_SECRET / SESSION_SECRET を保持し、Gitやチャットへ転記しない。
-wrangler.jsonc の assets を含めてデプロイする。OAuth callbackは /auth/callback。
-.github/workflows/publish-reservations.yml をmainに配置すると予約処理が動く。
+## 動作
+- p-01.webpからの連番、画像読込み、1枚10MB・合計150MB・最大300ページを確認する。
+- 画像を1枚ずつ保存し、画像と予約manifestを一つのGitコミットで確定する。
+- 予約日時は日本時間で入力。API内部はUTC。
+- GitHub Actionsは毎時7・22・37・52分に期限到来を確認する。起動遅延があるため時刻の保証はない。
+- 今すぐ公開は指定revisionのみ処理し、取消済み・公開済みは再公開しない。
+- 公開処理は同一concurrency groupで直列化する。通常pushを使い競合時は上書きしない。
+- サイトの目録と各画像が反映されるまで公開済みにしない。
+- 未公開画像も公開GitHubリポジトリ内で閲覧できる仕様。
 
-## 公開機能を有効にする前に必要な確認
-1. 最新の公式ビューアとの表示差分を確認（現在のプレビューは手元のビューア由来）。
-2. Workerをassets込みで配置し、スマートフォンでWebPプレビューと認証を確認。
-3. 試験用予約でアップロード、取消、日時変更、手動公開、予約実行を確認。
-4. ActionsからPagesビルド要求が成功し、実際の誌面反映が確認できること。
-5. 通信切断・同時実行で重複公開しないことをGitHub上で確認。
+## 検証用データ
+Test training publicationワークフローのreserveで、2000-01、2000-03、2000-05の順に各2ページを作る。それぞれ別の取消用予約も作る。
+cleanupは公開検証が済んだテスト号を一覧から外す。既存の最新号・記事・画像は維持し、テスト結果の記録も残す。
+確認前の予約や他の号が混在する場合は、公開済み状態とフォルダ一致を検証して停止する。
 
-## 残るUI
-日時変更APIの画面、既刊差し替え・比較画面、公式サイト編集室への移設。
-現時点で完成版として案内しない。未公開画像も公開リポジトリ内で閲覧可能になる仕様。
+## 配置と残る確認
+wrangler.jsoncのassetsを含めて配置するか、node publishing/scripts/build-worker.mjsで単一Workerを生成してCloudflareのコード編集から配置する。
+OAuth callbackは/auth/callback。既存のSecretsは維持する。
+自動起動の確認後、PUBLICATION_ENABLEDをtrueとして予約保存を有効化する。
+日時変更APIの画面、既刊差し替え・比較画面、公式サイト編集室への移設は残る作業。
