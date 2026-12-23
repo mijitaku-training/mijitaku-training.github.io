@@ -10,7 +10,36 @@ export async function open(value,secret){try{const [iv,data]=value.split('.');co
 const json=(body,status=200,headers={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store',...headers}});
 async function gh(path,token){const r=await fetch('https://api.github.com'+path,{headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json','User-Agent':'mijitaku-editor','X-GitHub-Api-Version':'2022-11-28'}});if(!r.ok)throw new Error('GitHub permission check failed');return r.json();}
 async function identity(token,env){const [user,repo]=await Promise.all([gh('/user',token),gh('/repos/'+env.REPOSITORY,token)]);if(!repo.permissions?.push)throw new Error('Write permission required');return {login:user.login,repository:env.REPOSITORY};}
-export default {async fetch(request,env){
+// Background credentials are separate from editor login sessions.
+export async function dispatchScheduled(controller,env,{fetchImpl=fetch,log=console.log,timeoutMs=10000}={}){
+ if(env.SCHEDULED_PUBLICATION_ENABLED!=='true')return {status:'disabled'};
+ if(env.REPOSITORY!=='mijitaku-training/mijitaku-training.github.io')throw new Error('Scheduled publication repository mismatch');
+ if(typeof env.PUBLICATION_GITHUB_TOKEN!=='string'||!env.PUBLICATION_GITHUB_TOKEN.trim())throw new Error('Scheduled publication credential missing');
+ const abort=new AbortController();
+ const timer=setTimeout(()=>abort.abort(),timeoutMs);
+ const record={scheduledTime:controller.scheduledTime,httpStatus:null,runId:null};
+ try{
+  const response=await fetchImpl('https://api.github.com/repos/mijitaku-training/mijitaku-training.github.io/actions/workflows/publish-reservations.yml/dispatches',{
+   method:'POST',redirect:'error',signal:abort.signal,
+   headers:{Authorization:`Bearer ${env.PUBLICATION_GITHUB_TOKEN}`,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'mijitaku-training-scheduler','X-GitHub-Api-Version':'2026-03-10'},
+   body:JSON.stringify({ref:'main'})
+  });
+  record.httpStatus=response.status;
+  if(!response.ok)throw new Error('Dispatch rejected');
+  if(response.status!==204){
+   const body=await response.json();
+   if(!Number.isSafeInteger(body.workflow_run_id)||body.workflow_run_id<1)throw new Error('Invalid dispatch response');
+   record.runId=body.workflow_run_id;
+  }
+  log(JSON.stringify(record));
+  return record;
+ }catch{
+  log(JSON.stringify(record));
+  // Never propagate upstream response bodies, URLs, headers or credentials.
+  throw new Error(abort.signal.aborted?'Scheduled publication timed out':'Scheduled publication dispatch failed');
+ }finally{clearTimeout(timer);}
+}
+export default {async scheduled(controller,env){return dispatchScheduled(controller,env);},async fetch(request,env){
  const url=new URL(request.url),origin=url.origin;
  if(url.pathname==='/health')return json({service:'mijitaku-editor',configured:!!(env.GITHUB_CLIENT_ID&&env.GITHUB_CLIENT_SECRET&&env.SESSION_SECRET),mode:'setup'});
  if(!env.GITHUB_CLIENT_ID||!env.GITHUB_CLIENT_SECRET||!env.SESSION_SECRET||!env.REPOSITORY)return json({error:'GitHub連携の設定待ちです。'},503);
