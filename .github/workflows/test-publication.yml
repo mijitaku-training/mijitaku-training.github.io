@@ -1,0 +1,35 @@
+name: Test training publication
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Create test reservation or remove the verified test issue
+        type: choice
+        options: [reserve, cleanup]
+        default: reserve
+permissions:
+  contents: write
+concurrency:
+  group: mijitaku-publication
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.repository == 'mijitaku-training/mijitaku-training.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node --test publishing/test/*.test.mjs
+          node publishing/scripts/test-live-publication.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TEST_ACTION: ${{ inputs.action }}
