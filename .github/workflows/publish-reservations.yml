@@ -1,0 +1,42 @@
+name: Publish reservations
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reservation revision to publish now
+        type: string
+        required: false
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: mijitaku-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'mijitaku-training/mijitaku-training.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and apply reservations
+        env:
+          IMMEDIATE_REVISION: ${{ inputs.revision }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node --test publishing/test/*.test.mjs
+          node publishing/scripts/publish.mjs
+      - name: Verify published pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SITE_URL: https://mijitaku-training.github.io/
+        run: node publishing/scripts/verify-publication.mjs
