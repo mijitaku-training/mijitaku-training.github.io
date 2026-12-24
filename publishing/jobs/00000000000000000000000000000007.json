@@ -4,11 +4,12 @@
   "issueId": "2000-07",
   "pages": 2,
   "publishAt": "2026-12-24T02:12:44.931Z",
-  "status": "processing",
+  "status": "published",
   "kind": "new",
   "createdBy": "training-workflow-test",
   "createdAt": "2026-12-24T02:10:44.932Z",
   "folder": "2000-07-00000000000000000000000000000007",
   "previous": null,
-  "catalogueUpdatedAt": "2026-12-24T04:07:45.457Z"
+  "catalogueUpdatedAt": "2026-12-24T04:07:45.457Z",
+  "publishedAt": "2026-12-24T04:10:00.053Z"
 }
