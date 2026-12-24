@@ -1,4 +1,5 @@
 {
+  "compatibility_flags": ["fetch_redirect_error"],
   "name": "mijitaku-editor-api",
   "main": "src/worker.mjs",
   "compatibility_date": "2026-12-11",
