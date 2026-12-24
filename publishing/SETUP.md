@@ -154,3 +154,11 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - 日時の単体テスト3件を追加（commit [704f5d8ea12acf1a8d13a9f3548dd407abee4615](https://github.com/mijitaku-training/mijitaku-training.github.io/commit/704f5d8ea12acf1a8d13a9f3548dd407abee4615)）。最新mainのサーバー側コードと合わせ、既存18件を含む21テスト成功。生成Workerの構文確認も成功。GitHubに保存したapp.jsとindex.htmlが準備した修正内容と一致。
 - 最新repositoryから既存build-worker.mjsで再生成し、Cloudflareのコード編集へ配置。貼付けたコード全体の一致と、active version b8cd5610への更新を確認。旧配置にはdueJobsの旧式が残っていたため、repositoryで既に修正・検証済みの式にも同期された。既存認証・Secrets・権限・通常変数・Cron・予約記録・公式repositoryは変更していない。
 - /app.jsのクラウドブラウザ制限は回避していない。UIファイル選択→予約保存E2Eは引き続き未確認。利用者に再読み込み・WebP再選択・未来の公開日時指定・確認ボタンの再試行を依頼する。単体テスト成功やデプロイ成功を実端末のUI成功とは扱わない。
+
+
+## 2026-12-24 20:28 JST: 利用者のスマートフォンで予約保存まで確認
+
+- 修正後、利用者から「確認が出来て予約も出来た」と報告を受けた。これにより、本人のスマートフォンでファイル選択→誌面プレビュー→予約内容確認→予約保存まで進めたことを確認。クラウドブラウザでUI操作を再現した結果ではなく、本人の実操作報告と保存記録を根拠とする。
+- GitHub mainで予約JSON publishing/jobs/3861dd0e1ade43e389d3c330bf1806a0.jsonを読み取り確認。2000-09、2ページ、status=reserved、createdAt=2026-12-24T11:28:27.444Z（20:28:27.444 JST）。保存commit [defc6c3d5d01d6c7703fdbee1269565b61feb1b6](https://github.com/mijitaku-training/mijitaku-training.github.io/commit/defc6c3d5d01d6c7703fdbee1269565b61feb1b6)。
+- 公開予定は2026-12-29T15:00:00.000Z＝2026-12-30 00:00 JST。この予約自体の自動公開はまだ未確認。今回、予約日時・内容・状態は変更していない。
+- 過去の「UIファイル選択→予約保存E2E未確認」は当時の記録として残し、今回の本人確認で更新する。/app.jsのクラウドブラウザ制限は回避していない。既存の自動公開検証・cleanupの完了記録と区別する。
