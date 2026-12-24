@@ -124,3 +124,13 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - GitHubのfine-grained PAT一覧にmijitaku-training-publication-scheduler（ID25490631）が存在し、一覧の対象表示はAccess for resources belonging to mijitakuだった。想定のmijitaku-trainingと異なるため、対象owner/対象repo/Actions権限/組織承認を詳細で確認する必要がある。403の具体的理由はまだ断定しない。
 - 詳細 https://github.com/settings/personal-access-tokens/25490631 はConfirm accessでメール本人確認が必要となった。本人確認メールの送信、コード取得、新規発行、権限変更、Secret差替えは行っていない。トークン値も閲覧していない。次に本人がGitHubのメール本人確認を完了した後、詳細を読み取り確認し、必要な修正内容を確定する。権限追加は無断で実施しない。
 - この継続確認は本人確認待ちで停止する。WorkerのCronやPUBLICATION_ENABLED=true、SCHEDULED_PUBLICATION_ENABLED=true、既存Secretsは変更していない。予約7を手動公開して自動成功とは扱わない。本人確認・必要な修正後、Cloudflare実scheduledとGitHub実行IDの照合から再開し、既定の公開照合・cleanupを完了する。UIファイル選択→保存E2Eは引き続き未確認。
+
+
+## 2026-12-24 13:07 JST: 対象・権限を確認したPATへ保存先を更新
+
+- 本人によるGitHubメール確認後、旧PAT（ID25490631）の詳細を確認。ownerはmijitaku、対象リポジトリなし、repository permissionsなしだった。以前の保存時点で対象・権限を確認済みと扱った記録は誤りであり、ここで訂正する。
+- 新しいfine-grained PAT mijitaku-training-scheduler-20261224（ID25496143）は、owner=mijitaku-training、対象=mijitaku-training/mijitaku-training.github.ioのみ、Actions read/writeと必須Metadata read、組織権限なし、期限2027-01-22として準備し、利用者本人がGenerate tokenを実行。発行後の詳細画面でも対象・権限・期限を確認した。
+- 13:06:33 JST、発行済みトークンを承認済みCloudflare Secret PUBLICATION_GITHUB_TOKENへ非表示で直接保存しデプロイ。active version9bb83460、100%・準備完了を確認。秘密値はチャット・Git・ファイルへ出力していない。GitHubの一度限りの値表示も再読込みで消去済み。旧PAT自体は変更・削除していない。
+- 既存OAuth/SESSION_SECRET、通常変数、Cron、Workerコード、公式repositoryは変更なし。PUBLICATION_ENABLED=true、SCHEDULED_PUBLICATION_ENABLED=true、fetch_redirect_errorを維持。
+- 13:07 JSTの照合時点では7はreserved。次はこのバージョンの実scheduledログとGitHub workflow_dispatchの対応を確認する。人による公開起動は行わず、published・実サイト全2画像一致・取消号未掲載・最新2026-12維持を確認してからcleanup-schedulerを行う。UIファイル選択→保存E2Eは未確認。
+- 13:07:27.160 JSTのCloudflare実scheduledイベントでhttpStatus=200、runId=51506283433、scheduledTime=1798085245000を確認。requestId=8dc08fd515c4d4e34a5a75aac233547e、scriptVersion=9bb83460-1c39-487c-b99b-ecf6e527e1c5。手動起動はしていない。GitHub実行内容と公開完了は引き続き照合する。
