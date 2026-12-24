@@ -10,7 +10,7 @@
   "vars": {
     "REPOSITORY": "mijitaku-training/mijitaku-training.github.io",
     "GITHUB_CLIENT_ID": "Iv23liGbnKnGtk2XZNVE",
-    "PUBLICATION_ENABLED": "false",
+    "PUBLICATION_ENABLED": "true",
     "SCHEDULED_PUBLICATION_ENABLED": "false"
   }
 }
