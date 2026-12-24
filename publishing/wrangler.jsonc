@@ -11,6 +11,9 @@
     "REPOSITORY": "mijitaku-training/mijitaku-training.github.io",
     "GITHUB_CLIENT_ID": "Iv23liGbnKnGtk2XZNVE",
     "PUBLICATION_ENABLED": "true",
-    "SCHEDULED_PUBLICATION_ENABLED": "false"
+    "SCHEDULED_PUBLICATION_ENABLED": "true"
+  },
+  "triggers": {
+    "crons": ["7,22,37,52 * * * *"]
   }
 }
