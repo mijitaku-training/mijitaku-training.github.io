@@ -145,3 +145,12 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - Test training publicationをaction=cleanup-scheduler/ref=mainで実行。run51513374748、job159199875796（13:57:10〜13:57:22 JST）がsuccess。commit30f58a03503749e95583bf2dc8c2d49aaeaa9e75の差分はsite-data.jsのテスト7のみ。画像/jobは保持。Pages反映run51513416451の完了を確認する。
 - Cloudflare実設定PUBLICATION_ENABLED=true/SCHEDULED_PUBLICATION_ENABLED=trueとrepo設定の一致を再確認。既存APIブラウザセッションはログイン期限切れのため今回API enabledを再取得していない（前回enabled:true確認済み）。認証・Secrets・権限・公式repositoryは今回変更していない。UIファイル選択→保存E2Eは/app.jsポリシー制限により引き続き未確認。
 - Pages run51513416451のsuccess後、実サイトsite-data.jsを再取得し、テスト7を含む全2000年テスト号が存在しないこと、既存14号・最新2026-12を維持したことを確認。これで自動起動照合・全画像照合・cleanupと実サイト確認を完了し、この継続確認を停止する。Cloudflare CronとGitHub cronによる公開機能自体は継続稼働する。
+
+## 2026-12-24 20:16 JST: 予約確認ボタンの無反応への対処
+
+- 利用者のスマートフォンでファイル選択後の誌面プレビューを確認。その後「予約内容を確認」を押しても何も出ず、画面上部にもエラーが見当たらないとの報告。実端末での原因は未確定。
+- これまで日時エラーを画面上部だけに表示し、ログイン切れや保存停止時には確認ボタンが無効になっていた。誌面読込みの成功表示でログイン状態が分かりにくくなる経路もあった。ボタン直下にエラー欄を追加し、表示位置へスクロールする。確認時に必要ならログイン状態を再取得し、保存できない理由を明示する。
+- 公開日時は分・秒・小数秒の入力を日本時間として検証する。空欄・不正日付・過去日時を拒否し、保存開始前にも検証する。showModal非対応・表示例外も理由を表示する。UI修正commit [6e05d208586aec5ccf2cfa39fa8332da837843c9](https://github.com/mijitaku-training/mijitaku-training.github.io/commit/6e05d208586aec5ccf2cfa39fa8332da837843c9)。
+- 日時の単体テスト3件を追加（commit [704f5d8ea12acf1a8d13a9f3548dd407abee4615](https://github.com/mijitaku-training/mijitaku-training.github.io/commit/704f5d8ea12acf1a8d13a9f3548dd407abee4615)）。最新mainのサーバー側コードと合わせ、既存18件を含む21テスト成功。生成Workerの構文確認も成功。GitHubに保存したapp.jsとindex.htmlが準備した修正内容と一致。
+- 最新repositoryから既存build-worker.mjsで再生成し、Cloudflareのコード編集へ配置。貼付けたコード全体の一致と、active version b8cd5610への更新を確認。旧配置にはdueJobsの旧式が残っていたため、repositoryで既に修正・検証済みの式にも同期された。既存認証・Secrets・権限・通常変数・Cron・予約記録・公式repositoryは変更していない。
+- /app.jsのクラウドブラウザ制限は回避していない。UIファイル選択→予約保存E2Eは引き続き未確認。利用者に再読み込み・WebP再選択・未来の公開日時指定・確認ボタンの再試行を依頼する。単体テスト成功やデプロイ成功を実端末のUI成功とは扱わない。
