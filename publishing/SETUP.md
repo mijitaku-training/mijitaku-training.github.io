@@ -134,3 +134,14 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - 既存OAuth/SESSION_SECRET、通常変数、Cron、Workerコード、公式repositoryは変更なし。PUBLICATION_ENABLED=true、SCHEDULED_PUBLICATION_ENABLED=true、fetch_redirect_errorを維持。
 - 13:07 JSTの照合時点では7はreserved。次はこのバージョンの実scheduledログとGitHub workflow_dispatchの対応を確認する。人による公開起動は行わず、published・実サイト全2画像一致・取消号未掲載・最新2026-12維持を確認してからcleanup-schedulerを行う。UIファイル選択→保存E2Eは未確認。
 - 13:07:27.160 JSTのCloudflare実scheduledイベントでhttpStatus=200、runId=51506283433、scheduledTime=1798085245000を確認。requestId=8dc08fd515c4d4e34a5a75aac233547e、scriptVersion=9bb83460-1c39-487c-b99b-ecf6e527e1c5。手動起動はしていない。GitHub実行内容と公開完了は引き続き照合する。
+
+
+## 2026-12-24 13:57 JST: 自動公開と全画像照合、cleanup成功
+
+- Cloudflare実scheduledから起動したrun51506283433でテスト7の公開処理を開始。その後GitHub event=scheduleのrun51506623816（job159177777691、13:09:54〜13:10:03 JST）が実サイト反映を確認し、13:10:00.053 JSTにpublished（commit357d9bda46ba6d9137478c6378146a7c971e059d）。公開開始はCloudflare、最終確認はGitHub scheduleであり、Cloudflare単独で最終確認まで実施したとは扱わない。人の手動公開は行っていない。
+- 公開予定11:12:44.931 JSTからpublishedまで1時間57分15.122秒。設定不備の修正時間を含め、今回の実測は許容目安5時間以内だった。今後の遅延を保証するものではない。
+- 13:55 JST、実サイト目録の2000-07・正しいfolder・2pagesを確認。全2画像はそれぞれ485848bytes、GitHub保存元とバイト一致、SHA256は両方727d29063bebb6af8a6f2de3bd64bf9dfb359cfebc80df035581dd260ced940d。取消2/4/6/8は未掲載、最新2026-12を維持。
+- Cloudflareは13:07/22/37/52に実scheduled記録あり。13:22:27.219 JSTの構造化ログはhttpStatus=200、runId=51508465179、scheduledTime=1798086145000、requestId=2cbb5acfc133e73c79e6385b8757426b、version9bb83460。GitHubの同ID workflow_dispatch successと一致。13:37の51510632138、13:52の51512737221もsuccess。
+- Test training publicationをaction=cleanup-scheduler/ref=mainで実行。run51513374748、job159199875796（13:57:10〜13:57:22 JST）がsuccess。commit30f58a03503749e95583bf2dc8c2d49aaeaa9e75の差分はsite-data.jsのテスト7のみ。画像/jobは保持。Pages反映run51513416451の完了を確認する。
+- Cloudflare実設定PUBLICATION_ENABLED=true/SCHEDULED_PUBLICATION_ENABLED=trueとrepo設定の一致を再確認。既存APIブラウザセッションはログイン期限切れのため今回API enabledを再取得していない（前回enabled:true確認済み）。認証・Secrets・権限・公式repositoryは今回変更していない。UIファイル選択→保存E2Eは/app.jsポリシー制限により引き続き未確認。
+- Pages run51513416451のsuccess後、実サイトsite-data.jsを再取得し、テスト7を含む全2000年テスト号が存在しないこと、既存14号・最新2026-12を維持したことを確認。これで自動起動照合・全画像照合・cleanupと実サイト確認を完了し、この継続確認を停止する。Cloudflare CronとGitHub cronによる公開機能自体は継続稼働する。
