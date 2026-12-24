@@ -106,3 +106,12 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - 次: 実Cloudflare scheduledログのscheduledTime/httpStatus/runIdとGitHub workflow_dispatch実行IDを照合し、7のpublished、実サイト全2ページと保存元一致、取消8および旧取消2/4/6の未掲載、最新2026-12維持を確認する。7を人の手動公開で代替しない。確認後cleanup-schedulerを実行し、実サイトから7が消えたことを確認。画像/job記録は残す。
 - 自動再確認は11:45 JST以降に行い、完了・重大な支障・利用者の操作が必要な場合だけ通知する。設定後2時間を超えてもCloudflare実scheduled記録がなければ無限待機やCron変更を繰り返さず、実設定とエラーを確認して支障を報告する。完了後は再確認を停止する。
 - UIファイル選択→保存E2Eは/app.jsのクラウドブラウザ制限により未確認のまま。別経路やインライン化で回避しない。backendの成功をUI成功とは表現しない。公式repositoryは変更しない。
+
+
+## 2026-12-24 11:58 JST: Cloudflare定期起動の失敗を確認し互換性設定を修正
+
+- 11:55 JSTのGitHub connector確認では新しいPublish reservations workflow_dispatchはなく、テスト7はreservedのまま。手動公開とcleanup-schedulerは実行していない。
+- Cloudflare Observabilityで11:22:25.985、11:37:26.165、11:52:25.964 JSTの実scheduled起動とScheduled publication dispatch failedを確認。Cron自体は15分間隔で起動している。最新呼出しID 56c8db623bd35c26f493fbaf033e7979、version00add531、実時間1ms。表示ログにはscheduledTime=1798080745000があるがHTTPステータス/実行IDは表示されておらず、401/403やPAT権限不足とは断定しない。
+- コードのredirect:errorに対し、実Workerはcompatibility_date=2026-12-11、互換性フラグなしだった。Cloudflare公式文書ではfetch_redirect_errorフラグまたは2026-12-22以降の互換性日付が必要で、未対応の場合は送信前に例外となる。この設定不一致を修正した。参照 https://developers.cloudflare.com/changelog/post/2026-11-28-fetch-redirect-error/ および https://developers.cloudflare.com/workers/runtime-apis/request/ 。
+- 11:56:57 JST、互換性フラグfetch_redirect_errorのみ追加してデプロイ。active version3ff12178（100%）。互換性日付・コード・Cron・認証・権限・Secretsは変更していない。wrangler.jsoncにもcompatibility_flagsを追加（commit763b54c9f7d6b16c296268703e4e3b46a5c08e00）。
+- 修正後の実scheduled→GitHub workflow_dispatch成功は次回以降の確認待ち。設定修正だけで自動公開成功とは扱わない。次の起動でHTTPステータス/runIdを確認し、7のpublished・全画像一致・取消号未掲載・最新維持→cleanup-scheduler→実サイトから消去の既定手順を続ける。新たに401/403が出た場合は権限を無断追加せず報告する。継続確認は有効のまま。
