@@ -93,3 +93,16 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - 利用者が発行した代替起動用のPATは、承認済みの新規Secret PUBLICATION_GITHUB_TOKENへ10:24:34 JSTに暗号化保存（version 08f22c10）。秘密値はチャット・Git・ログへ出力していない。GitHub定期起動で公開完了を確認できたため、CloudflareのSCHEDULED_PUBLICATION_ENABLEDは未設定=false、Cron未設定のまま。代替方式の実起動は未検証。既存の認証・権限・Secretsおよび公式repositoryは変更なし。
 - 制約: GitHub scheduleは初回04:34、次回08:51と大きく遅延したため、指定時刻どおりの起動は保証できない。UIファイル選択→保存E2Eはクラウドブラウザの/app.jsポリシー制限により未確認。API・自動公開の成功をUI成功とは表現しない。
 - この一連の継続確認は完了として無効化する。
+
+
+## 2026-12-24 11:12 JST: 遅延対策のCloudflare定期起動を有効化、実測待ち
+
+- 利用者の許容遅延は約5時間。既存GitHub scheduleだけでは初回起動まで約8時間かかったため、承認済みのCloudflare方式を有効化した。従来の自動公開検証・cleanup・予約保存有効化は完了済みだが、この遅延対策の実起動検証はまだ完了していない。
+- 11:03:24 JST、通常変数SCHEDULED_PUBLICATION_ENABLED=trueをデプロイ。active version 00add531（100%）。PUBLICATION_ENABLED=true、既存ログイン・Secretsは維持。すでに承認・保存済みのPUBLICATION_GITHUB_TOKENを利用する。
+- Cloudflare Cronを7,22,37,52 * * * *として保存。15分ごとにtraining/mainのpublish-reservations.ymlをrevision指定なしで呼び出す。GitHub側cronは11,26,41,56分のまま。同一concurrency groupと既存の期限判定・取消除外・内容照合を共用する。Cloudflare scheduledからの呼出しはGitHub上ではworkflow_dispatchであり、GitHub scheduleとは区別する。
+- wrangler.jsoncを実設定に同期: commit cf7313fc2738870e83e0a806dd22558a3b3daf84。通常変数とtriggers.cronsを確認。Cloudflare公式文書ではCron変更の反映に最大15分かかる場合があるため、設定直後の未起動を成功とは扱わない。
+- 追加の独立テスト用にreserve-scheduler / cleanup-schedulerを追加。前者はテスト7（2000-07）と取消用8だけを作成、後者はpublishedとfolder一致を確認して7だけを目録から除去する。旧reserve / cleanupの1・3・5の範囲は維持。script commit 1730485abc03e7af043203ccad17947192eed95b、workflow commit 19d4bc6616878d75e3b245f36be1c67d519d217c。保存内容はローカル確認済み内容と一致。
+- reserve-scheduler実行 https://github.com/mijitaku-training/mijitaku-training.github.io/actions/runs/51489005530 は11:10:27 JST開始、success（job 159119874807、計32秒）。画像保存・予約保存・再送・取消を検証。テスト7の公開予定は2026-12-24T02:12:44.931Z（11:12:44.931 JST）、revision 00000000000000000000000000000007、全2ページ。予約を作る手動実行であり、自動公開成功ではない。
+- 次: 実Cloudflare scheduledログのscheduledTime/httpStatus/runIdとGitHub workflow_dispatch実行IDを照合し、7のpublished、実サイト全2ページと保存元一致、取消8および旧取消2/4/6の未掲載、最新2026-12維持を確認する。7を人の手動公開で代替しない。確認後cleanup-schedulerを実行し、実サイトから7が消えたことを確認。画像/job記録は残す。
+- 自動再確認は11:45 JST以降に行い、完了・重大な支障・利用者の操作が必要な場合だけ通知する。設定後2時間を超えてもCloudflare実scheduled記録がなければ無限待機やCron変更を繰り返さず、実設定とエラーを確認して支障を報告する。完了後は再確認を停止する。
+- UIファイル選択→保存E2Eは/app.jsのクラウドブラウザ制限により未確認のまま。別経路やインライン化で回避しない。backendの成功をUI成功とは表現しない。公式repositoryは変更しない。
