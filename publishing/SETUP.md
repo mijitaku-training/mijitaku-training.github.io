@@ -81,3 +81,15 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - Cloudflare productionの新規変数入力欄をPUBLICATION_GITHUB_TOKEN、Secret指定で準備。値は未入力・未保存。本人がGitHubで発行し、Cloudflareの当該Secretへ直接貼り付けてデプロイする段階。トークンや確認コードをチャットやGitへ記載しない。既存Secretsは変更していない。
 - 保存後はSCHEDULED_PUBLICATION_ENABLED=trueと15分間隔Cronを設定し、実scheduledログとGitHub実行IDを照合する。テスト5のpublishedを確認後、実サイト再検証→cleanup→予約保存有効化の順。現時点ではcleanup未実施、PUBLICATION_ENABLEDはfalse相当。UIファイル選択→保存E2Eも未確認。
 - 継続確認は本人操作待ちで一時停止する。発行・保存完了後に再開し、手動workflow起動を自動成功の代わりにしない。
+
+
+## 2026-12-24: 自動公開検証・cleanup・予約保存有効化を完了
+
+- 2回目のGitHub event=schedule実行 https://github.com/mijitaku-training/mijitaku-training.github.io/actions/runs/51467348727 は08:51:06 JST開始、08:51:27にsuccess（job 159047510290）。テスト5は08:51:23.674 JSTにpublishedとなった。人による手動起動を自動成功として扱っていない。
+- 10:26 JSTに実サイトを再検証。2000-05の正しいfolderと全2ページを確認し、各485848 bytes、GitHub保存元と完全一致（SHA-256 727d29063bebb6af8a6f2de3bd64bf9dfb359cfebc80df035581dd260ced940d）。ビューアの両ページ1600×2263読込みとページ送りも確認。取消済み2000-02/04/06は未掲載、最新2026-12を維持。
+- Test training publicationのaction=cleanupをmainで実行: https://github.com/mijitaku-training/mijitaku-training.github.io/actions/runs/51482520269 （job 159098349319、10:27:20 JST開始、10:27:44にsuccess）。公開済み/folder一致を検証してテスト1/3/5だけを目録から削除。commit f62cb02be9b5178c4ada5bcfba1e47a27b92c5d3。画像とjob記録は保持。
+- Pages build https://github.com/mijitaku-training/mijitaku-training.github.io/actions/runs/51482573740 がsuccess。実サイトsite-data.jsとBack Number画面の両方でテスト号が消え、既存14号と最新2026-12を維持したことを確認。
+- 10:29:40 JST、Cloudflareの通常変数PUBLICATION_ENABLED=trueをデプロイ（active version bf011d64）。既存ログインで再認証後、実際の/api/reservationsがenabled:trueを返し、1/3/5はpublished、2/4/6はcancelledの記録を保持。publishing/wrangler.jsoncもtrueへ同期（commit 33e2858f8091b133aec24726f80c88d0796cf5d1）。
+- 利用者が発行した代替起動用のPATは、承認済みの新規Secret PUBLICATION_GITHUB_TOKENへ10:24:34 JSTに暗号化保存（version 08f22c10）。秘密値はチャット・Git・ログへ出力していない。GitHub定期起動で公開完了を確認できたため、CloudflareのSCHEDULED_PUBLICATION_ENABLEDは未設定=false、Cron未設定のまま。代替方式の実起動は未検証。既存の認証・権限・Secretsおよび公式repositoryは変更なし。
+- 制約: GitHub scheduleは初回04:34、次回08:51と大きく遅延したため、指定時刻どおりの起動は保証できない。UIファイル選択→保存E2Eはクラウドブラウザの/app.jsポリシー制限により未確認。API・自動公開の成功をUI成功とは表現しない。
+- この一連の継続確認は完了として無効化する。
