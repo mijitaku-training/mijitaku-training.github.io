@@ -5,7 +5,7 @@ on:
       action:
         description: Create test reservation or remove the verified test issue
         type: choice
-        options: [reserve, cleanup]
+        options: [reserve, cleanup, reserve-scheduler, cleanup-scheduler]
         default: reserve
 permissions:
   contents: write
