@@ -7,13 +7,15 @@ const repository='mijitaku-training/mijitaku-training.github.io';
 if(process.env.REPOSITORY!==repository)throw Error('Training repository only');
 const env={REPOSITORY:repository},token=process.env.GH_TOKEN;
 const initial=await listReservations(env,token);
-const testNumber=[1,3,5].find(n=>!initial.some(j=>j.revision===String(n).padStart(32,'0')))||5;
+const schedulerTest=['reserve-scheduler','cleanup-scheduler'].includes(process.env.TEST_ACTION);
+const testNumbers=schedulerTest?[7]:[1,3,5];
+const testNumber=testNumbers.find(n=>!initial.some(j=>j.revision===String(n).padStart(32,'0')))||testNumbers.at(-1);
 const revision=String(testNumber).padStart(32,'0'),cancelRevision=String(testNumber+1).padStart(32,'0'),issueId=`2000-0${testNumber}`;
 const context={window:{}};vm.runInNewContext(await fs.readFile('site-data.js','utf8'),context,{timeout:1000});
 const data=context.window.MIJITAKU_SITE_DATA;
-if(process.env.TEST_ACTION==='cleanup') {
+if(['cleanup','cleanup-scheduler'].includes(process.env.TEST_ACTION)) {
  let removed=0;
- for(const n of [1,3,5]) {
+ for(const n of testNumbers) {
   const id=`2000-0${n}`,rev=String(n).padStart(32,'0');
   const issue=data.issues.find(i=>i.id===id);
   if(!issue)continue;
