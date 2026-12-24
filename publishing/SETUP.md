@@ -115,3 +115,12 @@ OAuth callbackは/auth/callback。既存のSecretsは維持する。
 - コードのredirect:errorに対し、実Workerはcompatibility_date=2026-12-11、互換性フラグなしだった。Cloudflare公式文書ではfetch_redirect_errorフラグまたは2026-12-22以降の互換性日付が必要で、未対応の場合は送信前に例外となる。この設定不一致を修正した。参照 https://developers.cloudflare.com/changelog/post/2026-11-28-fetch-redirect-error/ および https://developers.cloudflare.com/workers/runtime-apis/request/ 。
 - 11:56:57 JST、互換性フラグfetch_redirect_errorのみ追加してデプロイ。active version3ff12178（100%）。互換性日付・コード・Cron・認証・権限・Secretsは変更していない。wrangler.jsoncにもcompatibility_flagsを追加（commit763b54c9f7d6b16c296268703e4e3b46a5c08e00）。
 - 修正後の実scheduled→GitHub workflow_dispatch成功は次回以降の確認待ち。設定修正だけで自動公開成功とは扱わない。次の起動でHTTPステータス/runIdを確認し、7のpublished・全画像一致・取消号未掲載・最新維持→cleanup-scheduler→実サイトから消去の既定手順を続ける。新たに401/403が出た場合は権限を無断追加せず報告する。継続確認は有効のまま。
+
+
+## 2026-12-24 12:57 JST: GitHubが定期起動を403で拒否、本人確認待ち
+
+- 12:55 JSTのGitHub connectorでPublish reservationsの新規workflow_dispatchなし、テスト7はreservedを確認。公開予定11:12:44.931から約1時間42分。自動公開成功、全画像照合、cleanup-schedulerはいずれも未完了。
+- Cloudflareは修正後version3ff12178で12:07:26.303、12:22:26.572、12:37:26.222、12:52:26.562 JSTに起動し失敗。最新の構造化ログでhttpStatus=403、scheduledTime=1798084345000を確認。呼出しID8a370a13bbd6580fdc19b2bae001fdbb。互換性修正後はGitHubからHTTP応答を受信できているが、起動は拒否されている。Cron変更や手動公開で代替しない。
+- GitHubのfine-grained PAT一覧にmijitaku-training-publication-scheduler（ID25490631）が存在し、一覧の対象表示はAccess for resources belonging to mijitakuだった。想定のmijitaku-trainingと異なるため、対象owner/対象repo/Actions権限/組織承認を詳細で確認する必要がある。403の具体的理由はまだ断定しない。
+- 詳細 https://github.com/settings/personal-access-tokens/25490631 はConfirm accessでメール本人確認が必要となった。本人確認メールの送信、コード取得、新規発行、権限変更、Secret差替えは行っていない。トークン値も閲覧していない。次に本人がGitHubのメール本人確認を完了した後、詳細を読み取り確認し、必要な修正内容を確定する。権限追加は無断で実施しない。
+- この継続確認は本人確認待ちで停止する。WorkerのCronやPUBLICATION_ENABLED=true、SCHEDULED_PUBLICATION_ENABLED=true、既存Secretsは変更していない。予約7を手動公開して自動成功とは扱わない。本人確認・必要な修正後、Cloudflare実scheduledとGitHub実行IDの照合から再開し、既定の公開照合・cleanupを完了する。UIファイル選択→保存E2Eは引き続き未確認。
